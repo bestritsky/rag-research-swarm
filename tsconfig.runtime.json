@@ -1,0 +1,56 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "module": "commonjs",
+    "target": "ES2022",
+    "lib": ["ES2022"],
+    "esModuleInterop": true,
+    "allowSyntheticDefaultImports": true,
+    "moduleResolution": "node",
+    "resolveJsonModule": true,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": false,
+    "noEmit": false,
+    "incremental": false,
+    "composite": false,
+    "declaration": false,
+    "declarationMap": false,
+    "sourceMap": true,
+    "paths": {
+      "@core/*": ["./packages/core/src/*"],
+      "@agents/base/*": ["./packages/agents/base/src/*"],
+      "@agents/academic/*": ["./packages/agents/academic/src/*"],
+      "@agents/industry/*": ["./packages/agents/industry/src/*"],
+      "@agents/web/*": ["./packages/agents/web/src/*"],
+      "@agents/analysis/*": ["./packages/agents/analysis/src/*"],
+      "@voting/*": ["./packages/voting/src/*"],
+      "@synthesis/*": ["./packages/synthesis/src/*"],
+      "@intelligence/*": ["./packages/intelligence/src/*"],
+      "@orchestrator/*": ["./packages/orchestrator/src/*"],
+      "@query-classifier/*": ["./packages/query-classifier/src/*"],
+      "@api-gateway/*": ["./packages/api-gateway/src/*"],
+      "@research-swarm/core": ["./packages/core/src/index.ts"],
+      "@research-swarm/core/*": ["./packages/core/src/*"]
+    }
+  },
+  "ts-node": {
+    "transpileOnly": true,
+    "files": true,
+    "compilerOptions": {
+      "module": "commonjs",
+      "target": "ES2022",
+      "esModuleInterop": true,
+      "allowSyntheticDefaultImports": true
+    }
+  },
+  "include": [
+    "packages/**/*.ts",
+    "packages/**/*.js"
+  ],
+  "exclude": [
+    "node_modules",
+    "dist",
+    "**/*.spec.ts",
+    "**/*.test.ts"
+  ]
+}

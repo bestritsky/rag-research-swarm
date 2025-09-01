@@ -1,0 +1,13 @@
+services:
+  # Redis only - minimum requirement to run the system
+  redis:
+    image: redis:alpine
+    container_name: research-swarm-redis
+    ports:
+      - "6379:6379"
+    command: redis-server --appendonly yes
+    volumes:
+      - redis-data:/data
+
+volumes:
+  redis-data:

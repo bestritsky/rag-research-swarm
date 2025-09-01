@@ -1,0 +1,29 @@
+{
+  "name": "@research-swarm/query-classifier",
+  "version": "0.0.1",
+  "description": "Query classification and complexity analysis for Research Swarm",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc",
+    "build:watch": "tsc -w",
+    "dev": "ts-node-dev --respawn --transpile-only src/main.ts",
+    "test": "jest",
+    "lint": "eslint src --ext .ts",
+    "format": "prettier --write \"src/**/*.ts\""
+  },
+  "dependencies": {
+    "@nestjs/common": "^10.3.2",
+    "@nestjs/core": "^10.3.2",
+    "@nestjs/bull": "^10.0.1",
+    "@research-swarm/core": "^0.0.1",
+    "natural": "^6.10.0",
+    "compromise": "^14.10.0",
+    "keyword-extractor": "^0.0.25",
+    "langdetect": "^0.2.1",
+    "ml-sentiment": "^2.0.1"
+  },
+  "devDependencies": {
+    "@types/natural": "^5.1.2"
+  }
+}

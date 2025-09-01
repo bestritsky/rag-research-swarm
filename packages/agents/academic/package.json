@@ -1,0 +1,27 @@
+{
+  "name": "@research-swarm/academic-agent",
+  "version": "0.0.1",
+  "description": "Academic research agent for scholarly articles and papers",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc",
+    "build:watch": "tsc -w",
+    "dev": "ts-node-dev --respawn --transpile-only src/main.ts",
+    "test": "jest",
+    "lint": "eslint src --ext .ts",
+    "format": "prettier --write \"src/**/*.ts\""
+  },
+  "dependencies": {
+    "@nestjs/common": "^10.3.2",
+    "@nestjs/core": "^10.3.2",
+    "@nestjs/bull": "^10.0.1",
+    "@research-swarm/core": "^0.0.1",
+    "axios": "^1.6.5",
+    "cheerio": "^1.0.0-rc.12",
+    "scholarly": "^1.0.0"
+  },
+  "devDependencies": {
+    "@types/cheerio": "^0.22.35"
+  }
+}

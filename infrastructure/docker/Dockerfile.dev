@@ -1,0 +1,28 @@
+FROM node:20.11.0-alpine AS development
+
+WORKDIR /app
+
+# Install dependencies for better development experience
+RUN apk add --no-cache python3 make g++
+
+# Copy package files
+COPY package*.json ./
+COPY lerna.json ./
+COPY packages/*/package*.json ./packages/
+COPY packages/agents/*/package*.json ./packages/agents/
+COPY apps/*/package*.json ./apps/
+
+# Install dependencies
+RUN npm ci
+
+# Copy source code
+COPY . .
+
+# Build all packages
+RUN npm run build
+
+# Expose ports
+EXPOSE 3000 3001 9229
+
+# Start in development mode
+CMD ["npm", "run", "dev"]

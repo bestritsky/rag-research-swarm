@@ -1,0 +1,50 @@
+{
+  "compilerOptions": {
+    "module": "commonjs",
+    "declaration": true,
+    "removeComments": true,
+    "emitDecoratorMetadata": true,
+    "experimentalDecorators": true,
+    "allowSyntheticDefaultImports": true,
+    "target": "ES2022",
+    "lib": ["ES2022"],
+    "sourceMap": true,
+    "outDir": "./dist",
+    "rootDir": "./",
+    "baseUrl": "./",
+    "incremental": true,
+    "skipLibCheck": true,
+    "strictNullChecks": true,
+    "noImplicitAny": true,
+    "strictBindCallApply": true,
+    "forceConsistentCasingInFileNames": true,
+    "noFallthroughCasesInSwitch": true,
+    "esModuleInterop": true,
+    "moduleResolution": "node",
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "paths": {
+      "@core/*": ["packages/core/src/*"],
+      "@agents/base/*": ["packages/agents/base/src/*"],
+      "@agents/academic/*": ["packages/agents/academic/src/*"],
+      "@agents/industry/*": ["packages/agents/industry/src/*"],
+      "@agents/web/*": ["packages/agents/web/src/*"],
+      "@agents/analysis/*": ["packages/agents/analysis/src/*"],
+      "@voting/*": ["packages/voting/src/*"],
+      "@synthesis/*": ["packages/synthesis/src/*"],
+      "@intelligence/*": ["packages/intelligence/src/*"],
+      "@orchestrator/*": ["packages/orchestrator/src/*"],
+      "@query-classifier/*": ["packages/query-classifier/src/*"],
+      "@api-gateway/*": ["packages/api-gateway/src/*"]
+    }
+  },
+  "exclude": ["node_modules", "dist", "test", "**/*spec.ts", "**/*test.ts"],
+  "references": [
+    { "path": "./packages/core" },
+    { "path": "./packages/query-classifier" },
+    { "path": "./packages/orchestrator" },
+    { "path": "./packages/voting" },
+    { "path": "./packages/synthesis" },
+    { "path": "./packages/api-gateway" }
+  ]
+}

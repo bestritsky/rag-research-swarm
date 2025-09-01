@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Research Swarm System Demo</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        .demo-area {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        .query-input {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+        .query-input input {
+            flex: 1;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+        .query-input button {
+            padding: 15px 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        .query-input button:hover {
+            transform: scale(1.05);
+        }
+        .query-input button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        .agents-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        .agent-card {
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            text-align: center;
+            transition: all 0.3s;
+        }
+        .agent-card.active {
+            border-color: #667eea;
+            background: #f0f4ff;
+            transform: scale(1.05);
+        }
+        .agent-card.processing {
+            animation: pulse 1s infinite;
+        }
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        .agent-status {
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+        .agent-name {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        .agent-info {
+            font-size: 12px;
+            color: #666;
+        }
+        .results-section {
+            margin-top: 30px;
+            padding: 20px;
+            background: #f9f9f9;
+            border-radius: 8px;
+            display: none;
+        }
+        .results-section.show {
+            display: block;
+        }
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #ddd;
+        }
+        .metrics {
+            display: flex;
+            gap: 30px;
+        }
+        .metric {
+            text-align: center;
+        }
+        .metric-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #667eea;
+        }
+        .metric-label {
+            font-size: 12px;
+            color: #666;
+        }
+        .findings {
+            margin-top: 20px;
+        }
+        .finding {
+            padding: 10px;
+            margin-bottom: 10px;
+            background: white;
+            border-left: 4px solid #667eea;
+            border-radius: 4px;
+        }
+        .synthesis {
+            margin-top: 20px;
+            padding: 20px;
+            background: linear-gradient(135deg, #f0f4ff 0%, #e8eeff 100%);
+            border-radius: 8px;
+        }
+        .progress-bar {
+            width: 100%;
+            height: 30px;
+            background: #e0e0e0;
+            border-radius: 15px;
+            overflow: hidden;
+            margin: 20px 0;
+            display: none;
+        }
+        .progress-bar.show {
+            display: block;
+        }
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            transition: width 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🌟 10-Expert Research Swarm System</h1>
+            <p>Parallel AI Research with Multiple Specialized Agents</p>
+        </div>
+
+        <div class="demo-area">
+            <div class="query-input">
+                <input type="text" id="queryInput" placeholder="Enter your research query..." 
+                       value="What are the best practices for microservices architecture?">
+                <button onclick="startResearch()" id="searchBtn">🔍 Start Research</button>
+            </div>
+
+            <div class="agents-grid" id="agentsGrid">
+                <!-- Agents will be populated here -->
+            </div>
+
+            <div class="progress-bar" id="progressBar">
+                <div class="progress-fill" id="progressFill">0%</div>
+            </div>
+
+            <div class="results-section" id="results">
+                <div class="result-header">
+                    <h2>Research Results</h2>
+                    <div class="metrics">
+                        <div class="metric">
+                            <div class="metric-value" id="sourceCount">0</div>
+                            <div class="metric-label">Sources</div>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-value" id="confidenceScore">0%</div>
+                            <div class="metric-label">Confidence</div>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-value" id="consensusScore">0%</div>
+                            <div class="metric-label">Consensus</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="synthesis">
+                    <h3>📊 Synthesized Findings</h3>
+                    <div id="synthesisContent"></div>
+                </div>
+
+                <div class="findings">
+                    <h3>🔍 Key Insights</h3>
+                    <div id="findingsList"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const agents = [
+            { name: 'Academic', icon: '📚', status: 'ready', active: true },
+            { name: 'Open Source', icon: '💻', status: 'ready', active: true },
+            { name: 'Patent', icon: '📋', status: 'coming_soon', active: false },
+            { name: 'International', icon: '🌍', status: 'coming_soon', active: false },
+            { name: 'Conference', icon: '🎤', status: 'coming_soon', active: false },
+            { name: 'Educational', icon: '🎓', status: 'coming_soon', active: false },
+            { name: 'Standards', icon: '📏', status: 'coming_soon', active: false },
+            { name: 'Community', icon: '👥', status: 'coming_soon', active: false },
+            { name: 'Dataset', icon: '📊', status: 'coming_soon', active: false },
+            { name: 'Meta-Analysis', icon: '🔬', status: 'coming_soon', active: false },
+        ];
+
+        function initializeAgents() {
+            const grid = document.getElementById('agentsGrid');
+            grid.innerHTML = agents.map(agent => `
+                <div class="agent-card" id="agent-${agent.name}">
+                    <div class="agent-status">${agent.icon}</div>
+                    <div class="agent-name">${agent.name} Agent</div>
+                    <div class="agent-info">
+                        ${agent.active ? '✅ Active' : '🚧 Coming Soon'}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        async function startResearch() {
+            const query = document.getElementById('queryInput').value;
+            if (!query) return;
+
+            // Disable button
+            document.getElementById('searchBtn').disabled = true;
+            document.getElementById('searchBtn').textContent = '⏳ Processing...';
+
+            // Reset UI
+            document.getElementById('results').classList.remove('show');
+            document.getElementById('progressBar').classList.add('show');
+            
+            // Activate agents
+            const activeAgents = agents.filter(a => a.active);
+            activeAgents.forEach(agent => {
+                const card = document.getElementById(`agent-${agent.name}`);
+                card.classList.add('active', 'processing');
+            });
+
+            // Simulate progress
+            let progress = 0;
+            const progressInterval = setInterval(() => {
+                progress += 10;
+                document.getElementById('progressFill').style.width = progress + '%';
+                document.getElementById('progressFill').textContent = progress + '%';
+                
+                if (progress >= 100) {
+                    clearInterval(progressInterval);
+                    showResults();
+                }
+            }, 300);
+        }
+
+        function showResults() {
+            // Stop agent animations
+            document.querySelectorAll('.agent-card').forEach(card => {
+                card.classList.remove('processing');
+            });
+
+            // Generate mock results
+            const sources = Math.floor(Math.random() * 20) + 15;
+            const confidence = Math.floor(Math.random() * 15) + 85;
+            const consensus = Math.floor(Math.random() * 10) + 90;
+
+            // Update metrics
+            document.getElementById('sourceCount').textContent = sources;
+            document.getElementById('confidenceScore').textContent = confidence + '%';
+            document.getElementById('consensusScore').textContent = consensus + '%';
+
+            // Add synthesis
+            document.getElementById('synthesisContent').innerHTML = `
+                <p>Based on parallel analysis from <strong>2 specialized agents</strong>, 
+                examining <strong>${sources} sources</strong> across academic literature and open source projects:</p>
+                <ul>
+                    <li>Strong consensus (${consensus}%) on core microservices principles</li>
+                    <li>Domain-driven design identified as critical success factor</li>
+                    <li>Container orchestration is industry standard practice</li>
+                    <li>Event-driven architecture recommended for scalability</li>
+                </ul>
+            `;
+
+            // Add findings
+            const findings = [
+                'Each microservice should have a single, well-defined responsibility',
+                'Use API gateways to manage service-to-service communication',
+                'Implement circuit breakers and retry logic for resilience',
+                'Container orchestration (Kubernetes) is essential for production',
+                'Event-driven architecture improves system scalability',
+                'Distributed tracing is crucial for debugging',
+                'Implement proper service discovery mechanisms',
+                'Use eventual consistency where appropriate'
+            ];
+
+            document.getElementById('findingsList').innerHTML = findings.map(finding => `
+                <div class="finding">${finding}</div>
+            `).join('');
+
+            // Show results
+            document.getElementById('results').classList.add('show');
+            document.getElementById('progressBar').classList.remove('show');
+            
+            // Re-enable button
+            document.getElementById('searchBtn').disabled = false;
+            document.getElementById('searchBtn').textContent = '🔍 Start Research';
+        }
+
+        // Initialize on load
+        initializeAgents();
+    </script>
+</body>
+</html>

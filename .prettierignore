@@ -1,0 +1,13 @@
+dist
+node_modules
+coverage
+.next
+build
+*.log
+.DS_Store
+.env*
+!.env.example
+.vscode
+.idea
+*.min.js
+*.min.css

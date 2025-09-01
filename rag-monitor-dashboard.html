@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RAG Research Parallel Monitor</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #fff;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .container {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            margin-bottom: 20px;
+            backdrop-filter: blur(10px);
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .query-display {
+            font-size: 1.2em;
+            color: #ffd700;
+        }
+
+        .main-content {
+            flex: 1;
+            display: flex;
+            gap: 20px;
+            overflow: hidden;
+        }
+
+        .left-panel {
+            flex: 2;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .right-panel {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .panel {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 15px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .panel-title {
+            font-size: 1.2em;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .agents-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 10px;
+            height: 100%;
+        }
+
+        .agent-card {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 8px;
+            padding: 10px;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .agent-card.active {
+            border-color: #00ff00;
+            box-shadow: 0 0 20px rgba(0, 255, 0, 0.5);
+            animation: pulse 1s infinite;
+        }
+
+        .agent-card.completed {
+            border-color: #4caf50;
+            background: rgba(76, 175, 80, 0.2);
+        }
+
+        .agent-card.failed {
+            border-color: #f44336;
+            background: rgba(244, 67, 54, 0.2);
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+            100% { transform: scale(1); }
+        }
+
+        .agent-name {
+            font-weight: bold;
+            margin-bottom: 5px;
+            font-size: 0.9em;
+        }
+
+        .agent-status {
+            font-size: 0.8em;
+            margin-bottom: 5px;
+            color: #ffd700;
+        }
+
+        .agent-progress {
+            height: 4px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 2px;
+            overflow: hidden;
+            margin: 5px 0;
+        }
+
+        .agent-progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #00ff00, #00cc00);
+            transition: width 0.3s ease;
+            box-shadow: 0 0 10px rgba(0, 255, 0, 0.5);
+        }
+
+        .agent-results {
+            font-size: 0.8em;
+            color: #90caf9;
+        }
+
+        .results-list {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .result-item {
+            padding: 10px;
+            margin: 5px 0;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 5px;
+            border-left: 3px solid #ffd700;
+            transition: all 0.3s ease;
+        }
+
+        .result-item:hover {
+            background: rgba(0, 0, 0, 0.5);
+            transform: translateX(5px);
+        }
+
+        .result-title {
+            font-weight: bold;
+            color: #fff;
+        }
+
+        .result-score {
+            color: #4caf50;
+            font-size: 0.9em;
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+
+        .metric-item {
+            padding: 10px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 5px;
+            text-align: center;
+        }
+
+        .metric-value {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #ffd700;
+        }
+
+        .metric-label {
+            font-size: 0.9em;
+            color: rgba(255, 255, 255, 0.7);
+            margin-top: 5px;
+        }
+
+        .event-log {
+            max-height: 200px;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 0.85em;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 10px;
+            border-radius: 5px;
+        }
+
+        .log-entry {
+            margin: 2px 0;
+            padding: 2px 5px;
+        }
+
+        .log-info { color: #90caf9; }
+        .log-success { color: #4caf50; }
+        .log-warning { color: #ffd700; }
+        .log-error { color: #f44336; }
+
+        .connection-status {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            padding: 10px 20px;
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .status-indicator {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            animation: blink 1s infinite;
+        }
+
+        .status-indicator.connected {
+            background: #4caf50;
+        }
+
+        .status-indicator.disconnected {
+            background: #f44336;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .floating-particles {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            z-index: -1;
+        }
+
+        .particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.5);
+            border-radius: 50%;
+            animation: float 20s infinite linear;
+        }
+
+        @keyframes float {
+            from {
+                transform: translateY(100vh) translateX(0);
+            }
+            to {
+                transform: translateY(-10vh) translateX(100px);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="floating-particles" id="particles"></div>
+    
+    <div class="connection-status">
+        <div class="status-indicator disconnected" id="statusIndicator"></div>
+        <span id="statusText">Disconnected</span>
+    </div>
+
+    <div class="container">
+        <div class="header">
+            <h1>🚀 RAG Research Orchestrator</h1>
+            <div class="query-display">Query: "Latest RAG inventions"</div>
+            <div id="timer">Elapsed: 0s</div>
+        </div>
+
+        <div class="main-content">
+            <div class="left-panel">
+                <div class="panel" style="flex: 1;">
+                    <div class="panel-title">🤖 Agent Parallel Execution</div>
+                    <div class="agents-grid" id="agentsGrid">
+                        <!-- Agent cards will be dynamically added here -->
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-title">📝 Live Event Log</div>
+                    <div class="event-log" id="eventLog"></div>
+                </div>
+            </div>
+
+            <div class="right-panel">
+                <div class="panel">
+                    <div class="panel-title">🏆 Top Results</div>
+                    <div class="results-list" id="topResults">
+                        <div style="text-align: center; color: rgba(255,255,255,0.5);">
+                            Waiting for results...
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-title">📊 Live Metrics</div>
+                    <div class="metrics-grid" id="metricsGrid">
+                        <div class="metric-item">
+                            <div class="metric-value" id="activeAgents">0</div>
+                            <div class="metric-label">Active Agents</div>
+                        </div>
+                        <div class="metric-item">
+                            <div class="metric-value" id="totalResults">0</div>
+                            <div class="metric-label">Total Results</div>
+                        </div>
+                        <div class="metric-item">
+                            <div class="metric-value" id="avgRelevance">0.00</div>
+                            <div class="metric-label">Avg Relevance</div>
+                        </div>
+                        <div class="metric-item">
+                            <div class="metric-value" id="consensus">0%</div>
+                            <div class="metric-label">Consensus</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Agent types and their emojis
+        const agentTypes = {
+            'academic': { name: 'Academic', emoji: '📚' },
+            'technical': { name: 'Technical', emoji: '💻' },
+            'news': { name: 'News', emoji: '📰' },
+            'patent': { name: 'Patent', emoji: '📋' },
+            'community': { name: 'Community', emoji: '👥' },
+            'enterprise': { name: 'Enterprise', emoji: '🏢' },
+            'opensource': { name: 'Open Source', emoji: '🔓' },
+            'research': { name: 'Research', emoji: '🔬' },
+            'startup': { name: 'Startup', emoji: '🚀' },
+            'benchmark': { name: 'Benchmark', emoji: '📊' }
+        };
+
+        let ws = null;
+        let startTime = Date.now();
+        let agents = new Map();
+        let results = [];
+
+        // Create floating particles effect
+        function createParticles() {
+            const container = document.getElementById('particles');
+            for (let i = 0; i < 50; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 20 + 's';
+                particle.style.animationDuration = (15 + Math.random() * 10) + 's';
+                container.appendChild(particle);
+            }
+        }
+
+        // Initialize agent cards
+        function initializeAgents() {
+            const grid = document.getElementById('agentsGrid');
+            Object.entries(agentTypes).forEach(([type, info]) => {
+                const card = document.createElement('div');
+                card.className = 'agent-card';
+                card.id = `agent-${type}`;
+                card.innerHTML = `
+                    <div class="agent-name">${info.emoji} ${info.name}</div>
+                    <div class="agent-status">Idle</div>
+                    <div class="agent-progress">
+                        <div class="agent-progress-bar" style="width: 0%"></div>
+                    </div>
+                    <div class="agent-results">Results: 0</div>
+                `;
+                grid.appendChild(card);
+                agents.set(type, { status: 'idle', progress: 0, results: 0 });
+            });
+        }
+
+        // Update agent display
+        function updateAgent(agentType, state) {
+            const card = document.getElementById(`agent-${agentType}`);
+            if (!card) return;
+
+            // Update status
+            const statusElement = card.querySelector('.agent-status');
+            statusElement.textContent = state.status.toUpperCase();
+
+            // Update progress bar
+            const progressBar = card.querySelector('.agent-progress-bar');
+            progressBar.style.width = state.progress + '%';
+
+            // Update results count
+            const resultsElement = card.querySelector('.agent-results');
+            resultsElement.textContent = `Results: ${state.resultsFound || 0}`;
+
+            // Update card class based on status
+            card.className = 'agent-card';
+            if (state.status === 'searching' || state.status === 'analyzing') {
+                card.classList.add('active');
+            } else if (state.status === 'completed') {
+                card.classList.add('completed');
+            } else if (state.status === 'failed') {
+                card.classList.add('failed');
+            }
+
+            agents.set(agentType, state);
+            updateMetrics();
+        }
+
+        // Add log entry
+        function addLog(message, type = 'info') {
+            const log = document.getElementById('eventLog');
+            const entry = document.createElement('div');
+            entry.className = `log-entry log-${type}`;
+            const time = new Date().toLocaleTimeString();
+            entry.textContent = `[${time}] ${message}`;
+            log.appendChild(entry);
+            log.scrollTop = log.scrollHeight;
+        }
+
+        // Update metrics
+        function updateMetrics() {
+            const activeCount = Array.from(agents.values()).filter(a => 
+                a.status === 'searching' || a.status === 'analyzing'
+            ).length;
+            document.getElementById('activeAgents').textContent = activeCount;
+
+            const totalResultsCount = Array.from(agents.values()).reduce((sum, a) => 
+                sum + (a.resultsFound || 0), 0
+            );
+            document.getElementById('totalResults').textContent = totalResultsCount;
+        }
+
+        // Update top results
+        function updateTopResults(topResults) {
+            const container = document.getElementById('topResults');
+            container.innerHTML = '';
+            
+            topResults.slice(0, 5).forEach((result, index) => {
+                const item = document.createElement('div');
+                item.className = 'result-item';
+                item.innerHTML = `
+                    <div class="result-title">${index + 1}. ${result[0]}</div>
+                    <div class="result-score">Score: ${result[1].toFixed(2)}</div>
+                `;
+                container.appendChild(item);
+            });
+        }
+
+        // Connect to WebSocket
+        function connect() {
+            const statusIndicator = document.getElementById('statusIndicator');
+            const statusText = document.getElementById('statusText');
+
+            ws = new WebSocket('ws://localhost:8080');
+
+            ws.onopen = () => {
+                statusIndicator.className = 'status-indicator connected';
+                statusText.textContent = 'Connected';
+                addLog('Connected to orchestrator', 'success');
+            };
+
+            ws.onmessage = (event) => {
+                try {
+                    const message = JSON.parse(event.data);
+                    handleMessage(message);
+                } catch (error) {
+                    console.error('Error parsing message:', error);
+                }
+            };
+
+            ws.onerror = (error) => {
+                addLog('Connection error', 'error');
+                console.error('WebSocket error:', error);
+            };
+
+            ws.onclose = () => {
+                statusIndicator.className = 'status-indicator disconnected';
+                statusText.textContent = 'Disconnected';
+                addLog('Disconnected from orchestrator', 'warning');
+                
+                // Try to reconnect after 3 seconds
+                setTimeout(connect, 3000);
+            };
+        }
+
+        // Handle incoming messages
+        function handleMessage(message) {
+            switch (message.type) {
+                case 'initial_state':
+                    if (message.data.agents) {
+                        message.data.agents.forEach(agent => {
+                            updateAgent(agent.type, agent);
+                        });
+                    }
+                    addLog('Received initial state', 'info');
+                    break;
+
+                case 'agent_update':
+                    updateAgent(message.data.type, message.data);
+                    if (message.data.status === 'completed') {
+                        addLog(`${agentTypes[message.data.type].name} completed with ${message.data.resultsFound} results`, 'success');
+                    }
+                    break;
+
+                case 'result_found':
+                    results.push(message.data);
+                    addLog(`New result: "${message.data.title}"`, 'success');
+                    break;
+
+                case 'voting_started':
+                    addLog('Voting phase started', 'info');
+                    break;
+
+                case 'consensus_reached':
+                    addLog('Consensus reached!', 'success');
+                    if (message.data.topResults) {
+                        updateTopResults(message.data.topResults);
+                        const consensusScore = (message.data.topResults[0][1] / 10 * 100).toFixed(0);
+                        document.getElementById('consensus').textContent = consensusScore + '%';
+                    }
+                    break;
+
+                case 'error':
+                    addLog(`Error: ${message.data.message}`, 'error');
+                    break;
+            }
+        }
+
+        // Update timer
+        function updateTimer() {
+            const elapsed = Math.floor((Date.now() - startTime) / 1000);
+            document.getElementById('timer').textContent = `Elapsed: ${elapsed}s`;
+        }
+
+        // Initialize
+        window.onload = () => {
+            createParticles();
+            initializeAgents();
+            connect();
+            setInterval(updateTimer, 1000);
+            addLog('Dashboard initialized', 'info');
+        };
+    </script>
+</body>
+</html>

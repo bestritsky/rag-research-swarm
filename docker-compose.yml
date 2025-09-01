@@ -1,0 +1,120 @@
+services:
+  # Redis for caching and Bull queues
+  redis:
+    image: redis:7.2.3-alpine
+    container_name: research-swarm-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    command: redis-server --appendonly yes
+    networks:
+      - research-swarm-network
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # LocalStack for AWS services simulation
+  localstack:
+    image: localstack/localstack:latest
+    container_name: research-swarm-localstack
+    ports:
+      - "4566:4566"
+      - "4571:4571"
+    environment:
+      - SERVICES=sqs,dynamodb,s3,lambda
+      - DEBUG=0
+      - DATA_DIR=/tmp/localstack/data
+      - LAMBDA_EXECUTOR=docker
+      - DOCKER_HOST=unix:///var/run/docker.sock
+    volumes:
+      - localstack-data:/tmp/localstack
+      - /var/run/docker.sock:/var/run/docker.sock
+    networks:
+      - research-swarm-network
+
+  # ElasticMQ for SQS testing
+  elasticmq:
+    image: softwaremill/elasticmq-native:latest
+    container_name: research-swarm-elasticmq
+    ports:
+      - "9324:9324"
+      - "9325:9325"
+    volumes:
+      - ./infrastructure/docker/elasticmq.conf:/opt/elasticmq.conf
+    networks:
+      - research-swarm-network
+
+  # DynamoDB Local for testing
+  dynamodb-local:
+    image: amazon/dynamodb-local:latest
+    container_name: research-swarm-dynamodb
+    ports:
+      - "8000:8000"
+    command: "-jar DynamoDBLocal.jar -sharedDb -inMemory"
+    networks:
+      - research-swarm-network
+
+  # PostgreSQL for development (optional, for future use)
+  postgres:
+    image: postgres:16-alpine
+    container_name: research-swarm-postgres
+    environment:
+      POSTGRES_DB: research_swarm
+      POSTGRES_USER: swarm_user
+      POSTGRES_PASSWORD: swarm_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    networks:
+      - research-swarm-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U swarm_user"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Development application container
+  app:
+    build:
+      context: .
+      dockerfile: ./infrastructure/docker/Dockerfile.dev
+      target: development
+    container_name: research-swarm-app
+    volumes:
+      - .:/app
+      - /app/node_modules
+      - /app/packages/*/node_modules
+    ports:
+      - "3000:3000"  # API Gateway
+      - "3001:3001"  # Bull Board
+      - "3002:3002"  # Monitoring Dashboard
+      - "9229:9229"  # Node.js debugger
+    environment:
+      - NODE_ENV=development
+      - REDIS_HOST=redis
+      - AWS_ENDPOINT=http://localstack:4566
+      - SQS_ENDPOINT=http://elasticmq:9324
+      - DYNAMODB_ENDPOINT=http://dynamodb-local:8000
+      - DATABASE_URL=postgresql://swarm_user:swarm_password@postgres:5432/research_swarm
+    depends_on:
+      - redis
+      - localstack
+      - elasticmq
+      - dynamodb-local
+      - postgres
+    networks:
+      - research-swarm-network
+    command: npm run dev
+
+networks:
+  research-swarm-network:
+    driver: bridge
+
+volumes:
+  redis-data:
+  localstack-data:
+  postgres-data:
